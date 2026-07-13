@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prd Demo Gen Skill</title>
+  <style>
+    :root {
+      --paper: #fff7fb;
+      --paper-deep: #fbe4ef;
+      --ink: #3c1026;
+      --muted: #8b4a67;
+      --line: #f1c8d9;
+      --gold: #e91e63;
+      --gold-deep: #b0004f;
+      --cream: #fff0f6;
+      --white: rgba(255, 255, 255, 0.78);
+      --green: #ff6fae;
+      --shadow: 0 24px 70px rgba(176, 0, 79, 0.14);
+      --radius-xl: 30px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(233, 30, 99, 0.18), transparent 24%),
+        radial-gradient(circle at 80% 24%, rgba(255, 111, 174, 0.14), transparent 28%),
+        linear-gradient(135deg, #fffafd 0%, var(--paper) 42%, #fdeaf3 100%);
+      font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.75;
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.42;
+      background-image:
+        linear-gradient(rgba(176, 0, 79, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(233, 30, 99, 0.04) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: linear-gradient(to bottom, #000, transparent 82%);
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .page {
+      width: min(1240px, calc(100% - 32px));
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .nav {
+      position: sticky;
+      top: 12px;
+      z-index: 10;
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 12px 9px 14px;
+      border: 1px solid rgba(241, 200, 217, 0.76);
+      border-radius: 999px;
+      background: rgba(255, 250, 253, 0.74);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 14px 50px rgba(176, 0, 79, 0.09);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold-deep), var(--gold), #ff86bd);
+      color: #fff7fb;
+      box-shadow: inset 0 -6px 12px rgba(111, 0, 51, 0.16);
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .nav-links a,
+    .ghost-button {
+      border: 0;
+      border-radius: 999px;
+      padding: 8px 13px;
+      background: transparent;
+      color: #9a315c;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .nav-links a:hover,
+    .ghost-button:hover {
+      color: var(--ink);
+      background: rgba(233, 30, 99, 0.12);
+      transform: translateY(-1px);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.04fr 0.96fr;
+      gap: 34px;
+      align-items: center;
+      min-height: 440px;
+      padding: 32px 0 24px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--gold-deep);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 42px;
+      height: 1px;
+      background: currentColor;
+    }
+
+    h1 {
+      margin: 16px 0 12px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(48px, 6.8vw, 88px);
+      line-height: 0.92;
+      letter-spacing: -0.065em;
+      font-weight: 500;
+    }
+
+    h1 span {
+      display: block;
+      color: var(--gold);
+      font-family: inherit;
+      font-style: normal;
+    }
+
+    .lead {
+      max-width: 640px;
+      margin: 0 0 18px;
+      font-size: clamp(16px, 1.65vw, 20px);
+      line-height: 1.65;
+      color: #64143b;
+      font-weight: 650;
+    }
+
+    .sublead {
+      max-width: 650px;
+      margin: 0 0 22px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 0;
+      border-radius: 999px;
+      padding: 13px 20px;
+      background: linear-gradient(135deg, #b0004f, #e91e63 56%, #ff86bd);
+      color: #fff7fb;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 18px 38px rgba(176, 0, 79, 0.22);
+      transition: all 0.24s ease;
+    }
+
+    .button:hover { transform: translateY(-2px); box-shadow: 0 24px 46px rgba(233, 30, 99, 0.28); }
+
+    .button.secondary {
+      background: rgba(255, 255, 255, 0.66);
+      border: 1px solid rgba(233, 30, 99, 0.28);
+      box-shadow: none;
+      color: #b0004f;
+    }
+
+    .hero-card {
+      position: relative;
+      padding: 20px;
+      border: 1px solid rgba(241, 200, 217, 0.82);
+      border-radius: var(--radius-xl);
+      background: rgba(255, 255, 255, 0.60);
+      backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      inset: -50% -20% auto auto;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: rgba(233, 30, 99, 0.20);
+      filter: blur(2px);
+    }
+
+    .screen {
+      position: relative;
+      border-radius: 24px;
+      padding: 14px;
+      background: #fff5fa;
+      border: 1px solid #f2c8da;
+      overflow: hidden;
+    }
+
+    .browser-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #e8a9c4; }
+    .dot:nth-child(1) { background: #b0004f; }
+    .dot:nth-child(2) { background: #e91e63; }
+    .dot:nth-child(3) { background: #ff86bd; }
+
+    .mock-layout {
+      display: grid;
+      grid-template-columns: 138px 1fr;
+      gap: 14px;
+      min-height: 320px;
+    }
+
+    .sidebar,
+    .canvas {
+      border-radius: 18px;
+      border: 1px solid #f0cddb;
+      background: rgba(255, 255, 255, 0.68);
+      padding: 14px;
+    }
+
+    .side-line,
+    .skeleton-line {
+      height: 9px;
+      border-radius: 999px;
+      background: #f3d9e5;
+      margin: 10px 0;
+    }
+
+    .side-line.active { width: 96%; background: rgba(233, 30, 99, 0.30); }
+    .side-line:nth-child(2) { width: 72%; }
+    .side-line:nth-child(3) { width: 88%; }
+    .side-line:nth-child(4) { width: 58%; }
+
+    .canvas-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(233, 30, 99, 0.12);
+      color: var(--gold-deep);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .mini-btn {
+      border-radius: 9px;
+      padding: 8px 12px;
+      background: var(--gold);
+      color: #fff7fb;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .mini-card {
+      min-height: 92px;
+      border-radius: 16px;
+      border: 1px solid #f0cfdd;
+      background: #fffafd;
+      padding: 13px;
+      transition: transform 0.24s ease, box-shadow 0.24s ease;
+    }
+
+    .mini-card:hover { transform: translateY(-4px); box-shadow: 0 16px 28px rgba(176, 0, 79, 0.12); }
+
+    .skeleton-line:nth-child(1) { width: 46%; background: #e7a7c3; }
+    .skeleton-line:nth-child(2) { width: 86%; }
+    .skeleton-line:nth-child(3) { width: 68%; }
+
+    .section {
+      padding: 28px 0;
+    }
+
+    .section-title {
+      display: grid;
+      grid-template-columns: 82px 1fr;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .section-no {
+      color: var(--gold);
+      font-family: Georgia, serif;
+      font-size: 32px;
+    }
+
+    h2 {
+      margin: 0;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+      font-family: Georgia, "Noto Serif SC", serif;
+      font-size: clamp(24px, 3vw, 34px);
+      font-weight: 500;
+      letter-spacing: -0.035em;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .cap-card,
+    .info-card,
+    .example-card,
+    .note-card {
+      border: 1px solid rgba(241, 200, 217, 0.82);
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.70);
+      box-shadow: 0 18px 46px rgba(176, 0, 79, 0.08);
+      transition: all 0.24s ease;
+    }
+
+    .cap-card:hover,
+    .example-card:hover { transform: translateY(-5px); box-shadow: 0 26px 58px rgba(176, 0, 79, 0.13); }
+
+    .cap-card { padding: 14px; }
+
+    .cap-no {
+      color: var(--gold);
+      font-family: Georgia, serif;
+      font-size: 30px;
+      line-height: 1;
+      margin-bottom: 10px;
+    }
+
+    .cap-card h3,
+    .info-card h3,
+    .example-card h3 {
+      margin: 0 0 10px;
+      font-size: 18px;
+    }
+
+    .cap-card p,
+    .info-card p,
+    .example-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .step {
+      position: relative;
+      padding: 15px;
+      border-radius: var(--radius-lg);
+      background: var(--cream);
+      border: 1px solid #f0c7d8;
+    }
+
+    .step::after {
+      content: "→";
+      position: absolute;
+      right: -15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--gold);
+      font-weight: 900;
+    }
+
+    .step:last-child::after { display: none; }
+
+    .step b {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--gold-deep);
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .params {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.72);
+      box-shadow: 0 18px 46px rgba(176, 0, 79, 0.08);
+    }
+
+    .params th,
+    .params td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+      font-size: 14px;
+    }
+
+    .params th {
+      color: #7c1645;
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      background: rgba(251, 228, 239, 0.78);
+    }
+
+    .tag {
+      display: inline-flex;
+      padding: 3px 9px;
+      border-radius: 7px;
+      background: rgba(233, 30, 99, 0.13);
+      color: #b0004f;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .examples {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .example-card { padding: 16px; background: var(--cream); }
+
+    .label {
+      display: inline-flex;
+      margin-bottom: 10px;
+      color: var(--gold-deep);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .example-input {
+      margin: 10px 0;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.76);
+      color: #6b2447;
+      font-size: 14px;
+    }
+
+    .demo-gallery {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .demo-card {
+      border: 1px solid rgba(241, 200, 217, 0.84);
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.72);
+      box-shadow: 0 18px 46px rgba(176, 0, 79, 0.08);
+      overflow: hidden;
+    }
+
+    .demo-card.large { min-height: 342px; }
+
+    .demo-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 240, 246, 0.78);
+    }
+
+    .demo-head strong { font-size: 15px; }
+
+    .demo-window {
+      margin: 14px;
+      border: 1px solid #f0cfdd;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #fffafd;
+    }
+
+    .demo-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-bottom: 1px solid #f1d4e0;
+      background: #fff5fa;
+    }
+
+    .demo-tabs { display: flex; gap: 6px; }
+
+    .demo-tab {
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: rgba(233, 30, 99, 0.10);
+      color: #8d174d;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .demo-primary {
+      padding: 6px 10px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #b0004f, #e91e63);
+      color: white;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .demo-body {
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: 12px;
+      padding: 12px;
+    }
+
+    .demo-side {
+      border-radius: 14px;
+      background: #fff0f6;
+      padding: 10px;
+    }
+
+    .demo-side span,
+    .demo-line {
+      display: block;
+      height: 8px;
+      border-radius: 999px;
+      background: #f0cddb;
+      margin: 10px 0;
+    }
+
+    .demo-side span:first-child { width: 84%; background: rgba(233, 30, 99, 0.28); }
+    .demo-side span:nth-child(2) { width: 62%; }
+    .demo-side span:nth-child(3) { width: 76%; }
+    .demo-side span:nth-child(4) { width: 54%; }
+
+    .demo-content {
+      display: grid;
+      gap: 10px;
+    }
+
+    .demo-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .demo-stat {
+      border-radius: 14px;
+      border: 1px solid #f1d2df;
+      background: white;
+      padding: 10px;
+    }
+
+    .demo-stat b { display: block; color: #b0004f; font-size: 20px; line-height: 1.1; }
+    .demo-stat small { color: var(--muted); }
+
+    .demo-table {
+      border: 1px solid #f1d2df;
+      border-radius: 14px;
+      overflow: hidden;
+      background: white;
+    }
+
+    .demo-row {
+      display: grid;
+      grid-template-columns: 1.1fr 0.8fr 0.7fr;
+      gap: 10px;
+      padding: 9px 10px;
+      border-bottom: 1px solid #f5dde8;
+      font-size: 12px;
+      color: #6b2447;
+    }
+
+    .demo-row:first-child {
+      background: #fff0f6;
+      color: #8d174d;
+      font-weight: 800;
+    }
+
+    .demo-row:last-child { border-bottom: 0; }
+
+    .demo-status {
+      display: inline-flex;
+      justify-content: center;
+      border-radius: 999px;
+      padding: 2px 7px;
+      background: rgba(233, 30, 99, 0.11);
+      color: #b0004f;
+      font-weight: 800;
+    }
+
+    .demo-stack {
+      display: grid;
+      gap: 14px;
+    }
+
+    .mini-demo {
+      padding: 14px;
+    }
+
+    .flow-preview {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      align-items: center;
+      margin-top: 12px;
+    }
+
+    .flow-node {
+      min-height: 64px;
+      border-radius: 14px;
+      border: 1px solid #f0cddb;
+      background: #fffafd;
+      padding: 10px;
+      font-size: 12px;
+      color: #6b2447;
+    }
+
+    .flow-node b { color: #b0004f; }
+
+    .upload-box {
+      margin-top: 12px;
+      border: 1px dashed #e91e63;
+      border-radius: 16px;
+      padding: 18px;
+      background: #fff5fa;
+      text-align: center;
+      color: #8b4a67;
+      font-size: 13px;
+    }
+
+    .upload-box strong { display: block; color: #b0004f; margin-bottom: 4px; }
+
+    .split {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .info-card { padding: 18px; }
+
+    .code-panel {
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid rgba(241, 200, 217, 0.88);
+      background: #2f0b1f;
+      box-shadow: var(--shadow);
+    }
+
+    .code-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      color: #ffd6e8;
+      background: #4b1231;
+      font-size: 13px;
+    }
+
+    pre {
+      margin: 0;
+      max-height: 360px;
+      overflow: auto;
+      padding: 16px;
+      color: #fff2f8;
+      font-size: 12.5px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .copy-btn {
+      border: 1px solid rgba(255, 134, 189, 0.38);
+      border-radius: 999px;
+      padding: 6px 10px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffd6e8;
+      cursor: pointer;
+    }
+
+    .faq {
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.66);
+    }
+
+    .faq-item + .faq-item { border-top: 1px solid var(--line); }
+
+    .faq-q {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 15px 18px;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-weight: 800;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .faq-q span:last-child { color: var(--gold); font-size: 22px; }
+
+    .faq-a {
+      display: none;
+      padding: 0 18px 16px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .faq-item.open .faq-a { display: block; animation: fade 0.24s ease both; }
+
+    .quote {
+      padding: 24px;
+      border-radius: var(--radius-lg);
+      background: var(--paper-deep);
+      color: #7c1645;
+      font-family: Georgia, "Noto Serif SC", serif;
+      font-size: clamp(24px, 3vw, 36px);
+      line-height: 1.45;
+    }
+
+    .footer {
+      padding: 32px 0 48px;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      transform: translateX(-50%) translateY(20px);
+      padding: 12px 16px;
+      border-radius: 999px;
+      background: rgba(60, 16, 38, 0.92);
+      color: #fff0f6;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 50;
+      box-shadow: 0 18px 44px rgba(176, 0, 79, 0.26);
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @keyframes fade {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 940px) {
+      .hero,
+      .split,
+      .demo-gallery { grid-template-columns: 1fr; }
+      .grid-4,
+      .flow { grid-template-columns: repeat(2, 1fr); }
+      .step::after { display: none; }
+      .examples { grid-template-columns: 1fr; }
+      .nav { align-items: flex-start; border-radius: 24px; flex-direction: column; }
+      .nav-links { justify-content: flex-start; }
+    }
+
+    @media (max-width: 640px) {
+      .page { width: min(100% - 20px, 1240px); }
+      .hero { padding-top: 36px; min-height: auto; }
+      .grid-4,
+      .flow,
+      .mock-layout,
+      .cards { grid-template-columns: 1fr; }
+      .section-title { grid-template-columns: 1fr; gap: 6px; }
+      .section-no { font-size: 26px; }
+      .params { display: block; overflow-x: auto; }
+      h1 { font-size: 58px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <nav class="nav">
+      <a class="brand" href="#top" aria-label="返回顶部">
+        <span class="brand-mark">P</span>
+        <span>Prd Demo Gen</span>
+      </a>
+      <div class="nav-links">
+        <a href="#capabilities">核心能力</a>
+        <a href="#workflow">使用方法</a>
+        <a href="#params">参数说明</a>
+        <a href="#demo-preview">Demo 示例</a>
+        <a href="#examples">请求样例</a>
+        <a href="#skillmd">Skill.md</a>
+      </div>
+    </nav>
+
+    <header id="top" class="hero">
+      <div>
+        <div class="eyebrow">Overview</div>
+        <h1><span>Prd</span>Demo Gen</h1>
+        <p class="lead">把系统截图、口述需求和示例数据，转成像原系统自然长出来的可交互 HTML 原型。</p>
+        <p class="sublead">这套 Skill 覆盖输入规范、截图解析、设计 token、页面结构、组件生成、交互实现、示例数据、多页面交付、增量迭代、质量检查和边界限制，适合作为长期复用的原型生成工作流。</p>
+        <div class="actions">
+          <a class="button" href="#skillmd">查看 Skill 内容</a>
+          <button class="button secondary" id="downloadSkill">下载 SKILL.md</button>
+          <button class="ghost-button" id="copyPrompt">复制调用示例</button>
+        </div>
+      </div>
+
+      <div class="hero-card" aria-label="HTML 原型预览示意">
+        <div class="screen">
+          <div class="browser-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="pill">single-file html</span></div>
+          <div class="mock-layout">
+            <aside class="sidebar">
+              <div class="side-line active"></div>
+              <div class="side-line"></div>
+              <div class="side-line"></div>
+              <div class="side-line"></div>
+            </aside>
+            <main class="canvas">
+              <div class="canvas-head">
+                <span class="pill">从截图提取 token</span>
+                <span class="mini-btn">批量导入</span>
+              </div>
+              <div class="cards">
+                <div class="mini-card"><div class="skeleton-line"></div><div class="skeleton-line"></div><div class="skeleton-line"></div></div>
+                <div class="mini-card"><div class="skeleton-line"></div><div class="skeleton-line"></div><div class="skeleton-line"></div></div>
+                <div class="mini-card"><div class="skeleton-line"></div><div class="skeleton-line"></div><div class="skeleton-line"></div></div>
+                <div class="mini-card"><div class="skeleton-line"></div><div class="skeleton-line"></div><div class="skeleton-line"></div></div>
+              </div>
+            </main>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section id="capabilities" class="section">
+      <div class="section-title"><div class="section-no">01</div><h2>核心能力</h2></div>
+      <div class="grid-4">
+        <article class="cap-card"><div class="cap-no">01</div><h3>截图风格还原</h3><p>系统化提取主色、字号、圆角、间距、阴影、表格密度、按钮层级、表单样式和组件状态。</p></article>
+        <article class="cap-card"><div class="cap-no">02</div><h3>完整交互原型</h3><p>覆盖按钮、表单、弹窗、抽屉、Tab、下拉、开关、上传模拟、筛选刷新、流程节点等常见交互。</p></article>
+        <article class="cap-card"><div class="cap-no">03</div><h3>多页面工作流</h3><p>创建页、列表页、详情页、配置页、看板页可逐页交付，并共享同一套设计 token 与组件规范。</p></article>
+        <article class="cap-card"><div class="cap-no">04</div><h3>质量与边界</h3><p>补充示例数据、文案规则、验收清单、静态原型限制和增量修改原则，让 Skill 更适合长期复用。</p></article>
+      </div>
+    </section>
+
+    <section id="workflow" class="section">
+      <div class="section-title"><div class="section-no">02</div><h2>使用方法</h2></div>
+      <div class="flow">
+        <div class="step"><b>Step 01</b><strong>上传截图并描述需求</strong><p>提供现有系统 UI 截图，再说明要新建或修改的功能。</p></div>
+        <div class="step"><b>Step 02</b><strong>解析截图并生成</strong><p>抽取布局、组件和设计 token，生成自包含 HTML 文件。</p></div>
+        <div class="step"><b>Step 03</b><strong>打开预览链接验收</strong><p>浏览器中直接点击交互，检查页面与预期是否一致。</p></div>
+        <div class="step"><b>Step 04</b><strong>反馈并迭代</strong><p>指出需要调整的细节后，只对目标区域做增量修改。</p></div>
+      </div>
+    </section>
+
+    <section id="params" class="section">
+      <div class="section-title"><div class="section-no">03</div><h2>参数说明</h2></div>
+      <table class="params">
+        <thead><tr><th>参数</th><th>类型</th><th>必填</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><span class="tag">screenshots</span></td><td>图片</td><td>是</td><td>现有系统 UI 截图，可以多张，是风格与布局的唯一视觉基准。</td></tr>
+          <tr><td><span class="tag">feature_description</span></td><td>文本</td><td>是</td><td>要构建或修改的功能描述，用自然语言表达即可。</td></tr>
+          <tr><td><span class="tag">page_scope</span></td><td>文本</td><td>否</td><td>页面范围，例如整页、弹窗或页面内区块；不明确时需要澄清。</td></tr>
+          <tr><td><span class="tag">interactions</span></td><td>文本</td><td>否</td><td>点击、切换、选择、上传、校验、关闭弹窗等预期行为。</td></tr>
+          <tr><td><span class="tag">sample_data</span></td><td>文本</td><td>否</td><td>填充 demo 的示例数据；缺省时自动生成贴合业务的真实感数据。</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="demo-preview" class="section">
+      <div class="section-title"><div class="section-no">04</div><h2>Demo 生成示例</h2></div>
+      <div class="demo-gallery">
+        <article class="demo-card large">
+          <div class="demo-head"><strong>任务列表页 · 生成效果预览</strong><span class="tag">interactive demo</span></div>
+          <div class="demo-window">
+            <div class="demo-toolbar">
+              <div class="demo-tabs"><span class="demo-tab">全部任务</span><span class="demo-tab">运行中</span><span class="demo-tab">失败待处理</span></div>
+              <span class="demo-primary">批量导入</span>
+            </div>
+            <div class="demo-body">
+              <aside class="demo-side"><span></span><span></span><span></span><span></span></aside>
+              <div class="demo-content">
+                <div class="demo-stats">
+                  <div class="demo-stat"><b>128</b><small>本周创建</small></div>
+                  <div class="demo-stat"><b>92%</b><small>成功率</small></div>
+                  <div class="demo-stat"><b>18</b><small>待确认</small></div>
+                </div>
+                <div class="demo-table">
+                  <div class="demo-row"><span>任务名称</span><span>负责人</span><span>状态</span></div>
+                  <div class="demo-row"><span>作者供给覆盖任务</span><span>策略运营</span><span class="demo-status">运行中</span></div>
+                  <div class="demo-row"><span>内容池质量巡检</span><span>UGC 团队</span><span class="demo-status">已完成</span></div>
+                  <div class="demo-row"><span>批量导入校验</span><span>产品协同</span><span class="demo-status">待确认</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+        <div class="demo-stack">
+          <article class="demo-card mini-demo">
+            <span class="label">Flow Demo</span>
+            <h3>模拟调度流程</h3>
+            <p>展示串行、并行、异常节点和当前进度，适合复杂流程评审。</p>
+            <div class="flow-preview"><div class="flow-node"><b>创建</b><br>配置任务</div><div class="flow-node"><b>并行</b><br>校验 / 预估</div><div class="flow-node"><b>完成</b><br>生成结果</div></div>
+          </article>
+          <article class="demo-card mini-demo">
+            <span class="label">Upload Demo</span>
+            <h3>批量导入弹窗</h3>
+            <p>模拟选择文件、上传进度、成功状态和列表回写。</p>
+            <div class="upload-box"><strong>campaign_tasks.xlsx</strong>上传进度 86% · 校验通过 124 条</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="examples" class="section">
+      <div class="section-title"><div class="section-no">05</div><h2>请求样例</h2></div>
+      <div class="examples">
+        <article class="example-card"><span class="label">Scene 1</span><h3>从截图新建页面 demo</h3><div class="example-input">“这是我们管理后台的截图，照这个风格做一个直播任务创建表单的可交互 demo，要有名称、时间范围和优先级开关。”</div><p><strong>输出：</strong>可直接打开的 HTML 原型，表单、开关、输入框均可交互。</p></article>
+        <article class="example-card"><span class="label">Scene 2</span><h3>给已有页面加功能模块</h3><div class="example-input">“在这个任务列表页截图的基础上，给表格右上角加一个批量导入按钮，点击后弹出文件上传弹窗。”</div><p><strong>输出：</strong>更新后的列表页 HTML，按钮与弹窗沿用截图组件层级。</p></article>
+        <article class="example-card"><span class="label">Scene 3</span><h3>多页面原型项目</h3><div class="example-input">“帮我做模拟调度功能的原型，先做创建表单页，验收后再做任务列表页，风格按附件截图来。”</div><p><strong>输出：</strong>多个独立 HTML 文件，共享设计 token，并附页面状态清单。</p></article>
+        <article class="example-card"><span class="label">Scene 4</span><h3>基于反馈迭代修改</h3><div class="example-input">“刚才 demo 里两个并行节点看起来像串行，改成放进度线程里上下堆叠，连接线也换成虚线。”</div><p><strong>输出：</strong>只修改流程图区域，其余页面保持不变。</p></article>
+      </div>
+    </section>
+
+    <section id="skillmd" class="section">
+      <div class="section-title"><div class="section-no">06</div><h2>Skill.md 预览</h2></div>
+      <div class="split">
+        <div class="info-card">
+          <h3>这个 Skill 的交付原则</h3>
+          <p>截图是唯一事实来源。Skill 内容包含完整输入协议、工作流、组件规则、文案规则、示例数据、多页面交付、增量迭代和质量检查。右侧可查看并复制完整 SKILL.md。</p>
+          <div style="height:18px"></div>
+          <button class="button" id="copySkill">复制完整 SKILL.md</button>
+        </div>
+        <div class="code-panel">
+          <div class="code-top"><span>user_skills/prd-demo-gen/SKILL.md</span><button class="copy-btn" id="copySkillTop">Copy</button></div>
+          <pre id="skillCode"></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-title"><div class="section-no">07</div><h2>常见问题</h2></div>
+      <div class="faq">
+        <div class="faq-item"><button class="faq-q"><span>必须提供系统截图吗？</span><span>+</span></button><div class="faq-a">是。截图是风格和布局的唯一视觉基准，缺少截图时无法保证与现有系统一致。</div></div>
+        <div class="faq-item"><button class="faq-q"><span>生成的 demo 是真实功能吗？</span><span>+</span></button><div class="faq-a">不是生产功能。它是静态原型，适合沟通、评审和 PRD，不包含真实接口、真实写入或生产环境逻辑。</div></div>
+        <div class="faq-item"><button class="faq-q"><span>第一版不满意怎么办？</span><span>+</span></button><div class="faq-a">直接指出需要调整的区域和细节，Skill 会做增量修改，避免影响已验收内容。</div></div>
+        <div class="faq-item"><button class="faq-q"><span>一次能做多个页面吗？</span><span>+</span></button><div class="faq-a">可以。建议逐页生成、逐页验收，多页面之间会共享设计 token，保持视觉一致。</div></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="quote">“截图是唯一的事实来源——先忠实还原，再按要求增强，不替用户优化设计。”</div>
+    </section>
+
+  </div>
+
+  <div class="toast" id="toast">已复制</div>
+
+  <script type="text/plain" id="skillSource">---
+name: prd-demo-gen
+description: 将系统 UI 截图转化为与原系统视觉一致的单文件交互式 HTML 原型，支持从截图自动提取颜色、字体层级、圆角、间距、组件样式和设计 token，并按页面范围、交互说明、示例数据生成可在浏览器预览的静态 demo。适用于产品经理或研发在 PRD、评审、需求澄清、功能改造、多页面原型、基于反馈迭代修改时，快速把系统截图和自然语言需求变成可点击的 HTML 原型。
+author: zijiachen
+---
+
+# Prd Demo Gen
+
+把系统 UI 截图、产品口述需求和少量示例数据转化为与原系统视觉一致的单文件交互式 HTML 原型。该 Skill 的核心价值是让产品经理不用先写完整设计稿，也能快速得到可在浏览器打开、可点击、可评审、可贴进 PRD 的静态 demo。
+
+该 Skill 以截图为唯一视觉事实来源。先还原截图中的真实系统风格，再按需求补齐新增功能、页面状态和交互细节。不要主动“重新设计”用户的系统，不要为了好看而脱离截图风格。
+
+## 核心目标
+
+使用该 Skill 时，需要同时满足四个目标：
+
+1. 视觉一致：生成页面看起来像截图所属系统自然长出来的新页面或新模块。
+2. 交互可点：关键按钮、开关、下拉、Tab、弹窗、表单校验、上传模拟、列表筛选等能在浏览器中真实触发前端状态变化。
+3. 交付轻量：默认交付一个自包含 HTML 文件，CSS 与 JS 全部内联，双击即可打开。
+4. 便于评审：输出内容要能直接放进 PRD、评审材料或研发沟通中，附上页面说明、交互说明和待确认点。
+
+## 适用场景
+
+适合以下任务：
+
+- 从系统截图新建一个页面 demo，例如创建页、列表页、详情页、配置页、数据看板页、审批页、任务流页面。
+- 在已有页面截图基础上新增一个功能模块，例如批量导入、筛选器、状态卡片、进度流程、规则配置区、右侧抽屉、操作弹窗。
+- 把口头需求转为可点击原型，用于需求澄清、PRD 配图、产品评审、研发对齐或跨团队沟通。
+- 将多页面项目拆成多个独立 HTML 文件，并保持统一视觉 token 和组件规范。
+- 根据反馈做迭代修改，例如调整布局、换状态、补字段、改弹窗、强化可点击反馈、修正流程方向。
+- 用真实感假数据填充 demo，帮助评审者理解页面信息密度与业务流转。
+- 将用户只描述“想要一个类似当前系统的页面”的模糊需求，转化为可评审的第一版原型。
+
+不适合以下任务：
+
+- 直接生成生产可上线代码。
+- 接入真实后端、真实鉴权、真实数据库或真实文件上传服务。
+- 替代专业 UI 设计系统建设。
+- 在没有任何截图或视觉参考的情况下承诺与现有系统一致。
+- 生成需要复杂前端工程、构建工具或依赖安装的正式项目。
+
+## 输入信息
+
+### 必填输入
+
+- `screenshots`：现有系统 UI 截图。可以是一张或多张。截图是颜色、字体、圆角、间距、按钮层级、表格密度、组件样式和布局节奏的唯一视觉基准。
+- `feature_description`：要新建或修改的功能描述。可以是自然语言，不需要设计文档。
+
+### 推荐输入
+
+- `page_scope`：本次生成范围，例如整页、列表页、详情页、弹窗、抽屉、页面内某个卡片区块。
+- `interactions`：期望交互，例如点击按钮弹窗、切换 Tab、选择下拉项、表单校验、开关状态、上传模拟、进度变化。
+- `sample_data`：示例数据，例如任务名、账号、状态、时间、指标、列表字段、筛选项。
+- `acceptance_focus`：用户最关心的验收点，例如“像原系统”“弹窗要可点”“流程图要更清楚”“给研发看懂”。
+- `output_count`：需要一个页面还是多个页面。未说明时默认先交付一个最核心页面。
+
+### 信息不足时的处理
+
+先主动根据截图和需求做合理默认，不要过度追问。只有以下情况会显著影响结果时，才追问一个最关键问题：页面范围不明确、缺少截图、需求目标互相冲突、需要多页面但没有优先级。
+
+如果用户提供了截图但没有明确页面范围，优先按截图中最主要的页面结构生成完整页面。如果用户说“在这个页面上加功能”，优先保留截图的页面骨架，只新增目标功能区域。
+
+如果用户没有提供示例数据，自动生成贴近业务场景的真实感假数据。假数据要符合页面语境，不要使用 lorem ipsum。
+
+## 工作流程
+
+### 1. 理解需求
+
+先判断用户要的是新建页面、改造页面、增加模块、多页面原型，还是基于反馈迭代。提取需求中的核心对象、用户动作、系统反馈、页面状态和验收重点。
+
+输出前在心里形成页面任务说明：这个 demo 要展示什么、谁会使用它、评审时需要看懂什么、哪些交互必须可点。
+
+### 2. 解析截图
+
+从截图中提取以下视觉信息：
+
+- 页面背景色、主内容区背景色、卡片背景色。
+- 主色、辅助色、警示色、成功色、弱提示色。
+- 字体家族倾向、字号层级、字重、行高、标题与正文的比例。
+- 页面最大宽度、边距、模块间距、栅格规则。
+- 圆角大小、阴影强弱、边框颜色、分割线样式。
+- 按钮层级，包括主按钮、次按钮、文字按钮、禁用按钮、危险按钮。
+- 表单样式，包括输入框高度、标签位置、占位符、校验提示、必填标识。
+- 表格样式，包括表头背景、行高、斑马纹、hover、状态标签、操作列。
+- 弹窗、抽屉、气泡、提示条、空状态、加载态等组件特征。
+- 图标风格，包括线性图标、实心图标、圆形底、尺寸和颜色。
+
+### 3. 建立设计 token
+
+把截图中的视觉规律沉淀为 CSS 变量。至少包含：
+
+- `--color-bg`：页面背景。
+- `--color-surface`：卡片或主容器背景。
+- `--color-primary`：主按钮和关键强调色。
+- `--color-primary-hover`：主色 hover。
+- `--color-text`：正文主色。
+- `--color-text-secondary`：弱文本。
+- `--color-border`：边框与分割线。
+- `--radius-sm`、`--radius-md`、`--radius-lg`：圆角层级。
+- `--shadow-card`：卡片阴影。
+- `--space-*`：常用间距。
+
+同一原型内复用 token，避免每个组件各写一套孤立颜色。多页面项目必须共享同一套 token。
+
+### 4. 规划页面结构
+
+根据需求选择合适结构：
+
+- 创建页：通常包含页面标题、说明、分组表单、底部操作区、校验提示。
+- 列表页：通常包含筛选区、统计卡片、表格、批量操作、分页、状态标签。
+- 详情页：通常包含基础信息、状态流转、配置详情、操作记录、侧边操作区。
+- 弹窗/抽屉：通常包含标题、说明、主体表单、底部按钮、关闭交互。
+- 流程页：通常包含节点、连线、状态、进度、异常提示和节点详情。
+- 看板页：通常包含指标卡、趋势图占位、筛选器、榜单或明细表。
+
+如果截图中已有固定导航、侧边栏、顶部栏或面包屑，默认保留。新增功能应融入原布局，不要把它做成突兀的独立页面。
+
+### 5. 生成单文件 HTML
+
+默认交付一个 `.html` 文件。文件名要能表达页面含义，例如：
+
+- `task_create.html`
+- `simulation_task_list.html`
+- `batch_import_modal.html`
+- `workflow_config_demo.html`
+- `task_detail.html`
+
+HTML 文件必须自包含：
+
+- CSS 写在 `<style>` 中。
+- JS 写在 `<script>` 中。
+- 不依赖 CDN、外部框架、远程图片或构建工具。
+- 不使用 React、Vue、Tailwind CDN、在线图标库或外链字体。
+- 需要图标时优先使用 CSS、Unicode、SVG inline 或简单文本图标。
+- 需要图表时优先用 HTML/CSS/SVG 近似表达，不引入外部图表库。
+
+### 6. 实现交互
+
+交互要服务于评审，不追求生产级完整逻辑。常见交互包括：
+
+- 按钮点击后打开弹窗、抽屉、确认框或 toast。
+- 表单输入后改变按钮可用状态。
+- 必填字段为空时展示校验提示。
+- Tab 切换内容区。
+- 下拉选择后更新展示值。
+- 开关切换启用/禁用状态。
+- 上传区域模拟选择文件、显示文件名、显示上传进度。
+- 表格行 hover、勾选、多选、批量操作状态变化。
+- 筛选条件改变后模拟刷新列表。
+- 流程节点点击后展示节点详情。
+- 进度条、步骤条、状态标签根据点击切换。
+
+交互必须有可见反馈。不要只写不可见的 console.log。
+
+### 7. 自检与修正
+
+交付前检查：页面能打开、首屏完整、没有明显错位、主要交互可点、文案无乱码、颜色与截图一致、示例数据合理、文件不依赖外部资源。
+
+## 视觉还原规范
+
+### 还原优先级
+
+1. 布局结构优先：页面框架、导航、表格、表单位置要像原系统。
+2. 组件密度优先：系统后台通常信息密度较高，不要做成过度留白的营销页。
+3. 字体层级优先：标题、正文、辅助说明、状态标签要有清晰层级。
+4. 颜色语义优先：主色、危险色、成功色、禁用色要延续截图语义。
+5. 动效克制：后台系统 demo 以可读、可信为主，动效只做轻微反馈。
+
+### 截图不完整时
+
+如果截图只覆盖局部区域，先复用可见组件样式，再基于企业后台常见模式补齐缺失部分。补齐时保持克制，不要引入明显不属于截图系统的视觉语言。
+
+如果多张截图风格不完全一致，以用户指定的主截图为准；未指定时以最清晰、覆盖组件最多的截图为主。
+
+### 不要做的事
+
+- 不要把所有页面都做成通用 SaaS 官网风。
+- 不要为了“高级感”使用与截图不一致的大渐变、大插画、大卡片。
+- 不要把后台表格做得过于稀疏。
+- 不要随意更换业务文案的语气。
+- 不要删除截图中对业务理解有帮助的导航和上下文。
+
+## 组件生成规则
+
+### 顶部栏
+
+保留截图中的高度、背景、Logo 区、标题区、用户信息、操作入口。若截图顶部栏信息不完整，可用简洁占位，但不要喧宾夺主。
+
+### 侧边栏
+
+保留选中态、图标区、层级缩进和菜单密度。新增页面应让对应菜单处于选中状态。
+
+### 面包屑
+
+后台系统常见页面需要面包屑。若截图中存在面包屑，新增页面继续使用同样样式。
+
+### 表单
+
+表单要有清晰字段分组。字段标签、必填符号、说明文案、placeholder 和校验提示要完整。重要配置项要有帮助说明。
+
+常见字段类型包括文本输入、数字输入、日期时间、单选、多选、下拉、开关、文本域、上传、标签选择、级联选择。
+
+### 表格
+
+表格要包含真实感字段、状态标签、操作列、分页或数量说明。状态标签颜色要与业务语义一致。操作列文案要短，例如查看、编辑、复制、删除、重试、导出。
+
+### 弹窗
+
+弹窗要有遮罩、标题、关闭按钮、主体内容、底部取消与确认按钮。确认按钮点击后可关闭弹窗并展示 toast 或更新页面状态。
+
+### 抽屉
+
+抽屉适合详情、配置和辅助编辑。抽屉应从右侧滑出或直接展示固定区域，并保留关闭动作。
+
+### 上传
+
+上传是原型模拟。点击上传区域后可模拟已选择文件，展示文件名、大小、进度、成功状态和移除动作。
+
+### 流程与节点
+
+流程类页面要区分串行、并行、条件分支和异常路径。节点之间的连接线要清晰。并行节点不要画得像串行。节点状态可以包括未开始、运行中、成功、失败、跳过。
+
+## 文案规则
+
+文案要像真实产品，而不是设计占位。
+
+- 标题直接说明页面用途。
+- 按钮使用动词，例如创建、保存、确认导入、开始模拟、查看详情。
+- 辅助说明解释用户为什么要填这个字段。
+- 错误提示说明如何修正，而不只说“错误”。
+- 空状态说明当前为什么为空，并给出下一步动作。
+- Toast 文案简短，例如“已保存草稿”“导入任务已创建”“请先填写任务名称”。
+
+## 示例数据规则
+
+示例数据应贴合业务语境。数据要覆盖不同状态，便于评审交互和视觉层级。
+
+列表页至少准备 5 到 8 条数据。状态至少覆盖 3 类，例如进行中、已完成、失败、待确认。时间、负责人、ID、优先级、数量、转化率等字段要符合真实业务习惯。
+
+如果用户属于内容、供给、策略、UGC、任务或运营场景，可优先使用任务、作者、内容、策略、实验、审核、调度、导入、覆盖量等语境。
+
+## 多页面交付规则
+
+如果用户要求多个页面，先识别页面清单和优先级。默认先交付核心入口页，再逐页生成。
+
+每个页面独立 HTML 文件。页面之间可用普通链接互相跳转。不要依赖共享外部 CSS 文件，除非用户明确要求项目化交付。
+
+多页面摘要要包含：
+
+- 页面名称。
+- 文件名。
+- 页面状态：已完成、待验收、待补充。
+- 主要交互。
+- 待用户确认的问题。
+
+## 增量迭代规则
+
+用户反馈通常是对已生成 demo 的局部修正。处理反馈时遵循最小变更原则。
+
+先定位反馈对应区域，再判断会影响哪些交互和视觉状态。只改目标区域及必要关联状态，不重写整页，不改变已验收结构，不替换整套配色。
+
+反馈示例与处理：
+
+- “按钮太靠右”：只调整按钮容器或布局间距。
+- “并行节点像串行”：只调整流程节点布局和连线。
+- “弹窗要多一个字段”：只改弹窗表单和校验逻辑。
+- “状态不明显”：只增强状态标签、颜色或提示文案。
+- “和截图不像”：回到截图重新校准颜色、间距、字号、圆角和组件密度。
+
+## 输出要求
+
+每次交付至少包括：
+
+- HTML 文件路径。
+- 可预览链接，如环境支持。
+- 构建摘要：说明完成了什么页面、什么模块、什么交互。
+- 示例数据说明：说明哪些数据是模拟数据。
+- 待确认点：只列真正需要用户确认的关键点。
+
+输出摘要要面向产品和研发都能看懂，不要只说“已完成”。
+
+## 质量检查清单
+
+交付前逐项检查：
+
+- 截图主色、辅助色、字体层级、圆角、间距是否被复用。
+- 页面首屏是否清晰表达功能目标。
+- 页面结构是否符合后台系统而非营销页。
+- 组件密度是否接近截图。
+- 所有主按钮是否有 hover 或点击反馈。
+- 弹窗、抽屉、Tab、下拉、开关、上传、表单校验是否可触发。
+- 示例数据是否真实可信。
+- 空状态、错误态、成功态、禁用态是否至少覆盖关键场景。
+- HTML 是否能离线打开。
+- 是否没有外部 CDN、框架、远程图片或构建依赖。
+- 多页面项目是否共享视觉 token。
+- 迭代修改是否没有破坏已验收区域。
+
+## 请求模板
+
+用户可以按以下方式发起：
+
+```text
+请使用 prd-demo-gen。
+截图：见附件。
+需求：在现有任务列表页上新增批量导入能力。
+页面范围：列表页右上角按钮 + 导入弹窗。
+交互：点击按钮打开弹窗，选择文件后展示文件名和上传进度，确认后新增一条导入任务记录。
+示例数据：任务名、负责人、状态、创建时间可自行生成。
+```
+
+更简单的表达也可以：
+
+```text
+按这张后台截图的风格，帮我做一个可点击的任务创建页 demo。
+```
+
+## 典型输出示例
+
+### 从截图新建页面 demo
+
+输入：管理后台截图，以及需求“照这个风格做一个直播任务创建表单的可交互 demo，要有名称、时间范围和优先级开关”。
+
+输出：一个浏览器可打开的 HTML 原型，包含页面标题、表单分组、字段说明、开关交互、提交校验和成功 toast。
+
+### 给已有页面加功能模块
+
+输入：任务列表页截图，以及需求“在表格右上角加一个批量导入按钮，点击后弹出文件上传弹窗”。
+
+输出：更新后的列表页 HTML 原型，按钮样式复用截图层级，弹窗可打开和关闭，上传为前端模拟，确认后列表出现导入任务。
+
+### 多页面原型项目
+
+输入：需求“帮我做模拟调度功能原型，先做创建表单页，验收后再做任务列表页，风格按附件截图来”。
+
+输出：先生成创建页 HTML；验收后生成列表页 HTML。每页独立文件，并在摘要中列出页面、文件、状态与主要交互。
+
+### 基于反馈迭代修改
+
+输入：反馈“两个并行节点看起来像串行，改成放进度线程里上下堆叠，连接线也换成虚线”。
+
+输出：仅修改流程图区域，其余页面保持不变，并返回新的 HTML 原型。
+
+## 边界与限制
+
+该 Skill 生成的是静态前端原型，不保证生产代码质量，不处理真实后端接口，不处理真实权限，不写入真实数据，不上传真实文件。
+
+如果用户需要正式前端项目、组件库接入、后端服务、接口联调或生产可上线代码，应转为前端开发或工程实现任务。
+
+如果用户明确要求 Markdown、PRD 文档或飞书文档，不要只交付 HTML demo；需要按用户指定格式组织说明。
+
+## 最重要原则
+
+截图是事实，需求是增量，HTML 是交付。先忠实还原，再补齐交互；先让评审看懂，再追求视觉精致；先保证单文件可打开，再考虑复杂实现。</script>
+
+  <script>
+    const skillMarkdown = document.getElementById("skillSource").textContent.trim();
+
+    const promptText = "请使用 prd-demo-gen：我会上传系统截图，请按截图风格生成一个自包含的单文件 HTML 原型。需求是：在现有页面基础上新增功能模块，并实现可点击交互。";
+
+    const toast = document.getElementById("toast");
+    const skillCode = document.getElementById("skillCode");
+    skillCode.textContent = skillMarkdown;
+
+    function showToast(text) {
+      toast.textContent = text;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    async function copyText(text, message) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(message || "已复制");
+      } catch (error) {
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand("copy");
+        textarea.remove();
+        showToast(message || "已复制");
+      }
+    }
+
+    document.getElementById("copySkill").addEventListener("click", () => copyText(skillMarkdown, "已复制完整 SKILL.md"));
+    document.getElementById("copySkillTop").addEventListener("click", () => copyText(skillMarkdown, "已复制完整 SKILL.md"));
+    document.getElementById("copyPrompt").addEventListener("click", () => copyText(promptText, "已复制调用示例"));
+
+    document.getElementById("downloadSkill").addEventListener("click", () => {
+      const blob = new Blob([skillMarkdown], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "SKILL.md";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast("已生成下载文件");
+    });
+
+    document.querySelectorAll(".faq-q").forEach(button => {
+      button.addEventListener("click", () => {
+        const item = button.closest(".faq-item");
+        item.classList.toggle("open");
+        button.querySelector("span:last-child").textContent = item.classList.contains("open") ? "−" : "+";
+      });
+    });
+  </script>
+</body>
+</html>
